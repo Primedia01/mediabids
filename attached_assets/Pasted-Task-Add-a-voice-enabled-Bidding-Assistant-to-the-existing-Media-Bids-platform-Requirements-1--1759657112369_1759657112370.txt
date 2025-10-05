@@ -1,0 +1,106 @@
+Task: Add a voice-enabled Bidding Assistant to the existing Media Bids platform.
+
+Requirements:
+
+1. Frontend (React + TypeScript + Tailwind)
+
+Add a floating 🎤 mic button at the bottom-right corner of the screen.
+
+Clicking the button starts voice recording from the browser mic.
+
+Display a small chat bubble showing:
+
+User’s transcribed speech
+
+Assistant’s spoken response (also shown as text)
+
+Use Web Speech API (or MediaRecorder) for voice capture.
+
+Automatically play TTS response using browser SpeechSynthesis or OpenAI TTS.
+
+2. Backend (Node.js + Express)
+
+Add endpoint /api/voice-assistant:
+
+Accepts JSON { query: string, userId: string }.
+
+Determines user role (bidder/admin/superadmin) via JWT or session.
+
+Queries PostgreSQL database for auction inventory based on user query:
+
+Budget (price limits)
+
+Goals (brand awareness, foot traffic)
+
+Location (city, mall)
+
+Auction status (live, ending soon)
+
+Passes query + results + context to OpenAI GPT-5 Realtime API to generate a natural-language recommendation.
+
+Returns JSON { answer: string, suggestions: Auction[] }.
+
+3. Voice Assistant Intelligence
+
+System prompt for GPT:
+
+You are a Media Bids Bidding Assistant. You help bidders find the best advertising assets based on budget, location, and marketing goals. 
+You provide clear, concise recommendations. Include auction name, location, price, and time remaining. 
+Only suggest assets that are live and available. 
+Respond in friendly, professional South African English. 
+
+
+Include simple budget filters: “under R10,000” → SQL price < 10000.
+
+Include goal filters: “high foot traffic” → use asset metadata if available.
+
+Include sorting by: end time, price, or popularity.
+
+4. Frontend / Backend Integration
+
+Frontend sends { query, userId } to backend /api/voice-assistant.
+
+Backend returns { answer, suggestions }.
+
+Frontend displays answer in chat bubble and plays voice automatically.
+
+Include a small clickable list of suggestions allowing user to:
+
+Place a bid
+
+Add to watchlist
+
+5. Logging & Analytics
+
+Store each assistant session in assistant_logs table:
+
+CREATE TABLE assistant_logs (
+  id SERIAL PRIMARY KEY,
+  user_id UUID,
+  query TEXT,
+  response TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+
+Admins can view top-requested assets and common queries.
+
+6. Styling
+
+Floating circular mic button (pulse animation when listening)
+
+Chat bubble with Tailwind styling
+
+Dark mode support
+
+7. Environment
+
+Use OPENAI_API_KEY from .env.
+
+Use existing PostgreSQL connection.
+
+Use existing Replit Auth JWT to identify user roles.
+
+Goal
+
+Add a voice-enabled bidding assistant to Media Bids that helps bidders find, filter, and select the best advertising assets based on their goals, location, and budget, and speaks recommendations back in real-time. The assistant should integrate seamlessly into the current React frontend and Node.js backend.
